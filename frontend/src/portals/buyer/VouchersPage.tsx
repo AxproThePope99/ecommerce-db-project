@@ -3,7 +3,7 @@ import { ErrorPanel, Loading, PageTitle, SchemaBadge, StatusBadge } from '../../
 import { useRequest } from '../../context/PersonaContext'
 import { formatDate, formatNumber, formatVnd, parseLocal } from '../../lib/format'
 import { useAction, useApi } from '../../lib/hooks'
-import { describeVoucher } from './vouchers'
+import { describeVoucher } from '../../lib/vouchers'
 
 export function VouchersPage() {
   const { data, error, loading, reload } = useApi<VoucherList>('/api/buyer/vouchers')

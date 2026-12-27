@@ -47,6 +47,7 @@ export function useApi<T>(path: string | null) {
 /**
  * Run a write and report the outcome. Errors go to a toast, or to `error` when `inline`
  * is set (dialogs sit above toasts, so forms inside one must show errors themselves).
+ * `messages` replaces raw constraint errors, keyed by SQL error number.
  */
 export function useAction({ inline = false } = {}) {
   const toast = useToast()
@@ -54,7 +55,7 @@ export function useAction({ inline = false } = {}) {
   const [error, setError] = useState<string | null>(null)
 
   const run = useCallback(
-    async (work: () => Promise<unknown>, success?: string): Promise<boolean> => {
+    async (work: () => Promise<unknown>, success?: string, messages: Record<number, string> = {}): Promise<boolean> => {
       setBusy(true)
       setError(null)
       try {
@@ -62,7 +63,8 @@ export function useAction({ inline = false } = {}) {
         if (success) toast(success)
         return true
       } catch (e) {
-        const { message, errorCode } = toApiError(e)
+        const { message: original, errorCode } = toApiError(e)
+        const message = (errorCode && messages[errorCode]) || original
         const text = errorCode ? `${message} (SQL ${errorCode})` : message
         if (inline) setError(text)
         else toast(text, 'error')

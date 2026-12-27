@@ -14,6 +14,16 @@ import { ProductPage } from './portals/buyer/ProductPage'
 import { ReturnsPage } from './portals/buyer/ReturnsPage'
 import { VouchersPage } from './portals/buyer/VouchersPage'
 import { PortalPending } from './portals/PortalPending'
+import { OrdersPage as SellerOrdersPage } from './portals/seller/OrdersPage'
+import { OverviewPage } from './portals/seller/OverviewPage'
+import { ProductEditorPage } from './portals/seller/ProductEditorPage'
+import { ProductsPage } from './portals/seller/ProductsPage'
+import { PromotionsPage } from './portals/seller/PromotionsPage'
+import { ReturnsPage as SellerReturnsPage } from './portals/seller/ReturnsPage'
+import { ReviewsPage } from './portals/seller/ReviewsPage'
+import { SellerLayout } from './portals/seller/SellerLayout'
+import { ShopPage } from './portals/seller/ShopPage'
+import { WalletPage } from './portals/seller/WalletPage'
 
 export function App() {
   const { portal, list, error, reload, selection } = usePersona()
@@ -48,7 +58,19 @@ export function App() {
             <Route path="account" element={<AccountPage />} />
             <Route path="*" element={<Empty title="Page not found" />} />
           </Route>
-          <Route path="seller/*" element={<PortalPending name="Seller Center" />} />
+          <Route path="seller" element={<SellerLayout />}>
+            <Route index element={<OverviewPage />} />
+            <Route path="orders" element={<SellerOrdersPage />} />
+            <Route path="products" element={<ProductsPage />} />
+            <Route path="products/new" element={<ProductEditorPage />} />
+            <Route path="products/:productId" element={<ProductEditorPage />} />
+            <Route path="promotions" element={<PromotionsPage />} />
+            <Route path="returns" element={<SellerReturnsPage />} />
+            <Route path="reviews" element={<ReviewsPage />} />
+            <Route path="wallet" element={<WalletPage />} />
+            <Route path="shop" element={<ShopPage />} />
+            <Route path="*" element={<Empty title="Page not found" />} />
+          </Route>
           <Route path="admin/*" element={<PortalPending name="Admin Console" />} />
         </Routes>
       )}

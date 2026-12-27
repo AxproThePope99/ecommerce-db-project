@@ -65,9 +65,34 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
   )
 }
 
-const GOOD = ['Paid', 'Succeeded', 'Completed', 'Delivered', 'Approved', 'Verified', 'Active', 'Available']
+export function FormActions({ submit, busy, onClose }: { submit: string; busy: boolean; onClose: () => void }) {
+  return (
+    <div className="flex justify-end gap-3">
+      <button type="button" className="btn btn-secondary" onClick={onClose}>
+        Cancel
+      </button>
+      <button type="submit" className="btn btn-primary" disabled={busy}>
+        {submit}
+      </button>
+    </div>
+  )
+}
+
+const GOOD = ['Paid', 'Succeeded', 'Completed', 'Delivered', 'Approved', 'Verified', 'Active', 'Available', 'Transferred']
 const BAD = ['Cancelled', 'Expired', 'Failed', 'Rejected', 'Suspended', 'Banned']
-const WAITING = ['Unpaid', 'Pending', 'PendingPayment', 'PendingShop', 'CODPending', 'ReturnInProgress', 'EscalatedToAdmin']
+const WAITING = [
+  'Unpaid',
+  'Pending',
+  'PendingPayment',
+  'PendingShop',
+  'CODPending',
+  'ReturnInProgress',
+  'AwaitingReturnShipment',
+  'Inspecting',
+  'EscalatedToAdmin',
+  'Requested',
+  'Scheduled',
+]
 
 export function StatusBadge({ status }: { status: string }) {
   const tone = GOOD.includes(status)

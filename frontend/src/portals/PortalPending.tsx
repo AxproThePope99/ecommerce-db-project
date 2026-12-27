@@ -1,14 +1,10 @@
 import { Link } from 'react-router'
 import { usePersona } from '../context/PersonaContext'
 
-/** Holds the /seller and /admin routes until those portals are built. */
+/** Holds the /admin route until that portal is built. */
 export function PortalPending({ name }: { name: string }) {
-  const { list, portal, selection } = usePersona()
-  const identity =
-    portal === 'seller'
-      ? list?.sellers.find((s) => `${s.user_id}:${s.shop_id}` === selection.seller)
-      : list?.admins.find((a) => String(a.admin_id) === selection.admin)
-  const label = identity && ('shop_name' in identity ? `${identity.user_name} (${identity.shop_name})` : identity.full_name)
+  const { list, selection } = usePersona()
+  const label = list?.admins.find((a) => String(a.admin_id) === selection.admin)?.full_name
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-16 text-center">

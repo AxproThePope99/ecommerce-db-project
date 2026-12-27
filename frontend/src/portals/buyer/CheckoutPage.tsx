@@ -10,7 +10,7 @@ import { useAction, useApi } from '../../lib/hooks'
 import { shippingFee, voucherDiscount } from '../../lib/pricing'
 import { AddressForm } from './AddressForm'
 import { useCart } from './CartContext'
-import { describeVoucher } from './vouchers'
+import { describeVoucher } from '../../lib/vouchers'
 
 interface PaymentOption {
   key: string

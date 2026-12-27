@@ -49,6 +49,17 @@ export interface Category {
   category_id: number
   parent_category_id: number | null
   category_name: string
+  /** Depth in the HIERARCHYID tree; 1 is a top-level category. */
+  level: number
+}
+
+export interface CategoryAttribute {
+  attribute_id: number
+  attribute_name: string
+  data_type: 'Text' | 'Number' | 'Bool' | 'Enum'
+  unit: string | null
+  allowed_values_json: string | null
+  is_required: boolean
 }
 
 export interface ProductSummary {
@@ -330,4 +341,194 @@ export interface ReturnRequest {
   created_timestamp: string
   refund_amount: number | null
   refund_status: string | null
+}
+
+// ---- Seller Center --------------------------------------------------------
+
+export interface ShopWallet {
+  available_balance: number
+  payout_bank_name: string | null
+  payout_account_masked: string | null
+  payout_holder_name: string | null
+  /** Hex ROWVERSION, sent back with a payout request to detect concurrent changes. */
+  row_version: string
+}
+
+export interface ShopPayout {
+  payout_id: number
+  requested_by_user_id: number
+  payout_amount: number
+  external_transfer_ref: string | null
+  payout_status: string
+  requested_timestamp: string
+  processed_timestamp: string | null
+}
+
+/** `walletVisible` is false when row-level security returns no wallet row for this staff member. */
+export interface WalletResponse {
+  walletVisible: boolean
+  wallet: ShopWallet | null
+  payouts: ShopPayout[]
+}
+
+export interface SellerDashboard {
+  shop: {
+    shop_id: number
+    shop_name: string
+    shop_slug: string
+    description: string | null
+    status: string
+    moderation_note: string | null
+    joined_date: string
+  }
+  productCount: number
+  curatedProductCount: number
+  orderStatusCounts: Record<string, number>
+  walletVisible: boolean
+  wallet: ShopWallet | null
+}
+
+export interface SellerProductRow {
+  product_id: number
+  category_name: string
+  product_title: string
+  thumbnail_img_key: string | null
+  min_display_price: number
+  total_sold_count: number
+  status: string
+  moderation_note: string | null
+  active_sku_count: number
+  available_stock: number
+}
+
+export interface SellerVariant {
+  variant_id: number
+  sku_code: string
+  option_summary: string | null
+  /** Option value IDs in ascending order joined by "-", or "DEFAULT". */
+  combination_key: string
+  base_price: number
+  sale_price: number
+  stock_on_hand: number
+  stock_reserved: number
+  weight_grams: number
+  is_active: boolean
+}
+
+export interface SellerProductDetail {
+  product: {
+    product_id: number
+    category_id: number
+    product_title: string
+    brand: string | null
+    thumbnail_img_key: string | null
+    status: string
+    moderation_note: string | null
+    rich_description_json: string | null
+    plain_description_text: string | null
+  }
+  attributes: { attribute_id: number; attribute_value: string }[]
+  axesRows: { option_group_id: number; group_name: string; option_value_id: number; value_label: string }[]
+  variants: SellerVariant[]
+}
+
+export interface ShopVoucher {
+  voucher_id: number
+  voucher_code: string
+  discount_mode: DiscountMode
+  discount_value: number
+  max_discount_cap: number | null
+  min_spend: number
+  usage_quota: number
+  used_count: number
+  limit_per_user: number
+  valid_start_timestamp: string
+  valid_end_timestamp: string
+  is_active: boolean
+}
+
+export interface FlashNominations {
+  campaigns: { campaign_id: number; campaign_name: string; start_time: string; end_time: string; status: string }[]
+  nominations: {
+    flash_item_id: number
+    campaign_name: string
+    product_id: number
+    product_title: string
+    sku_code: string
+    sale_price: number
+    flash_price: number
+    allocated_stock: number
+    sold_count: number
+    limit_per_user: number
+    approval_status: string
+  }[]
+}
+
+export interface SellerOrder {
+  suborder_id: number
+  full_order_id: number
+  order_timestamp: string
+  shipping_method_id: number
+  merchandise_subtotal: number
+  shipping_fee: number
+  shop_discount_amount: number
+  allocated_platform_discount: number
+  buyer_paid_subtotal: number
+  commission_rate_snapshot: number
+  net_seller_payout: number
+  settlement_status: string
+  order_status: string
+  tracking_number: string | null
+  shipping_address_snapshot_json: string
+  items: Omit<OrderItem, 'review_id' | 'review_rating'>[]
+  statusLogs: SubOrder['statusLogs']
+}
+
+export interface SellerReview {
+  review_id: number
+  suborder_id: number
+  snapshot_product_title: string
+  snapshot_sku_code: string
+  rating: number
+  comment: string | null
+  seller_reply: string | null
+  is_hidden_by_admin: boolean
+  created_timestamp: string
+}
+
+export interface SellerReturn {
+  return_request_id: number
+  suborder_id: number
+  snapshot_product_title: string
+  snapshot_sku_code: string
+  return_quantity: number
+  request_type: string
+  reason_category: string
+  description: string
+  requested_refund_amount: number
+  approved_refund_amount: number | null
+  resolution_status: string
+  resolution_note: string | null
+  created_timestamp: string
+}
+
+export interface ShopAddress {
+  shop_address_id: number
+  country_id: number
+  contact_full_name: string
+  phone_number: string
+  region_province: string
+  district_ward: string
+  detail_address: string
+  address_label: string
+  is_default_pickup: boolean
+  is_default_return: boolean
+}
+
+export interface ShopStaff {
+  user_id: number
+  user_name: string | null
+  email_address: string | null
+  staff_role: string
+  is_active: boolean
 }
