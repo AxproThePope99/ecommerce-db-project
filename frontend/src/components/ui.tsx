@@ -37,6 +37,20 @@ export function Empty({ title, children }: { title: string; children?: ReactNode
   )
 }
 
+/** Shown when SQL Server itself withholds the data from the current persona. */
+export function Locked({ title, badge, children }: { title: string; badge: string; children: ReactNode }) {
+  return (
+    <div className="card px-6 py-12 text-center">
+      <p aria-hidden="true" className="text-3xl">
+        🔒
+      </p>
+      <p className="mt-2 text-base font-semibold">{title}</p>
+      <div className="mt-2 text-slate-600">{children}</div>
+      <SchemaBadge>{badge}</SchemaBadge>
+    </div>
+  )
+}
+
 export function InlineError({ message }: { message: string | null }) {
   if (!message) return null
   return (

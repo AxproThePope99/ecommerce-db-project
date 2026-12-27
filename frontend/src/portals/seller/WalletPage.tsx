@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import type { ShopWallet, WalletResponse } from '../../api/types'
-import { ErrorPanel, Field, FormActions, InlineError, Loading, Modal, PageTitle, SchemaBadge, StatusBadge } from '../../components/ui'
+import { ErrorPanel, Field, FormActions, InlineError, Loading, Locked, Modal, PageTitle, SchemaBadge, StatusBadge } from '../../components/ui'
 import { usePersona, useRequest } from '../../context/PersonaContext'
 import { formatDateTime, formatVnd, parseLocal } from '../../lib/format'
 import { useAction, useApi } from '../../lib/hooks'
@@ -85,16 +85,9 @@ export function WalletPage() {
     return (
       <>
         <PageTitle badge="Seller.ShopWallet">Wallet</PageTitle>
-        <div className="card px-6 py-12 text-center">
-          <p aria-hidden="true" className="text-3xl">
-            🔒
-          </p>
-          <p className="mt-2 text-base font-semibold">The wallet is locked for {staff?.staff_role} staff</p>
-          <p className="mt-2 text-slate-600">
-            Row-level security in SQL Server returned no wallet row. Only the shop's Owner and Finance staff can see it.
-          </p>
-          <SchemaBadge>Seller.fn_rls_ShopWalletAccess</SchemaBadge>
-        </div>
+        <Locked title={`The wallet is locked for ${staff?.staff_role} staff`} badge="Seller.fn_rls_ShopWalletAccess">
+          Row-level security in SQL Server returned no wallet row. Only the shop's Owner and Finance staff can see it.
+        </Locked>
       </>
     )
   }

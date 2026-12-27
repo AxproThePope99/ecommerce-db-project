@@ -4,6 +4,19 @@ import { PortalBar } from './components/PortalBar'
 import { TraceDrawer } from './components/TraceDrawer'
 import { Empty, ErrorPanel, Loading } from './components/ui'
 import { usePersona } from './context/PersonaContext'
+import { AdminLayout } from './portals/admin/AdminLayout'
+import { AnalyticsPage } from './portals/admin/AnalyticsPage'
+import { CategoriesPage } from './portals/admin/CategoriesPage'
+import { FlashSalesPage } from './portals/admin/FlashSalesPage'
+import { OverviewPage as AdminOverviewPage } from './portals/admin/OverviewPage'
+import { PaymentsPage } from './portals/admin/PaymentsPage'
+import { PayoutsPage } from './portals/admin/PayoutsPage'
+import { ProductsPage as AdminProductsPage } from './portals/admin/ProductsPage'
+import { ReturnsPage as AdminReturnsPage } from './portals/admin/ReturnsPage'
+import { ReviewsPage as AdminReviewsPage } from './portals/admin/ReviewsPage'
+import { SellersPage } from './portals/admin/SellersPage'
+import { ShippingPage } from './portals/admin/ShippingPage'
+import { VouchersPage as AdminVouchersPage } from './portals/admin/VouchersPage'
 import { AccountPage } from './portals/buyer/AccountPage'
 import { BuyerLayout } from './portals/buyer/BuyerLayout'
 import { CartPage } from './portals/buyer/CartPage'
@@ -13,7 +26,6 @@ import { OrdersPage } from './portals/buyer/OrdersPage'
 import { ProductPage } from './portals/buyer/ProductPage'
 import { ReturnsPage } from './portals/buyer/ReturnsPage'
 import { VouchersPage } from './portals/buyer/VouchersPage'
-import { PortalPending } from './portals/PortalPending'
 import { OrdersPage as SellerOrdersPage } from './portals/seller/OrdersPage'
 import { OverviewPage } from './portals/seller/OverviewPage'
 import { ProductEditorPage } from './portals/seller/ProductEditorPage'
@@ -71,7 +83,21 @@ export function App() {
             <Route path="shop" element={<ShopPage />} />
             <Route path="*" element={<Empty title="Page not found" />} />
           </Route>
-          <Route path="admin/*" element={<PortalPending name="Admin Console" />} />
+          <Route path="admin" element={<AdminLayout />}>
+            <Route index element={<AdminOverviewPage />} />
+            <Route path="sellers" element={<SellersPage />} />
+            <Route path="flash-sales" element={<FlashSalesPage />} />
+            <Route path="shipping" element={<ShippingPage />} />
+            <Route path="categories" element={<CategoriesPage />} />
+            <Route path="products" element={<AdminProductsPage />} />
+            <Route path="vouchers" element={<AdminVouchersPage />} />
+            <Route path="payouts" element={<PayoutsPage />} />
+            <Route path="payments" element={<PaymentsPage />} />
+            <Route path="returns" element={<AdminReturnsPage />} />
+            <Route path="reviews" element={<AdminReviewsPage />} />
+            <Route path="analytics" element={<AnalyticsPage />} />
+            <Route path="*" element={<Empty title="Page not found" />} />
+          </Route>
         </Routes>
       )}
     </div>

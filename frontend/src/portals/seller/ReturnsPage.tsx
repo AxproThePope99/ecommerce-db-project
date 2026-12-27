@@ -1,9 +1,11 @@
 import { useState, type FormEvent } from 'react'
 import type { SellerReturn } from '../../api/types'
-import { Empty, ErrorPanel, Field, FormActions, InlineError, Loading, Modal, PageTitle, StatusBadge } from '../../components/ui'
+import { RefundFields, RestockNote } from '../../components/RefundFields'
+import { ReturnCard } from '../../components/ReturnCard'
+import { Empty, ErrorPanel, Field, FormActions, InlineError, Loading, Modal, PageTitle } from '../../components/ui'
 import { useRequest } from '../../context/PersonaContext'
-import { formatDateTime, formatVnd, humanize, parseLocal } from '../../lib/format'
 import { useAction, useApi } from '../../lib/hooks'
+import { newRefund, refundBody } from '../../lib/refund'
 import { RoleNote } from './RoleNote'
 import { useStaff } from './staff'
 
@@ -19,9 +21,7 @@ const ACTIONS: Record<Action, { title: string; submit: string; success: string }
 function RespondForm({ request, action, onClose, onSaved }: { request: SellerReturn; action: Action; onClose: () => void; onSaved: () => void }) {
   const send = useRequest()
   const { run, busy, error } = useAction({ inline: true })
-  const [amount, setAmount] = useState(String(request.requested_refund_amount))
-  const [method, setMethod] = useState('OriginalMethod')
-  const [destination, setDestination] = useState('')
+  const [refund, setRefund] = useState(() => newRefund(request.requested_refund_amount))
   const [note, setNote] = useState('')
   const { title, submit, success } = ACTIONS[action]
   const refunding = action === 'Approved'
@@ -31,11 +31,7 @@ function RespondForm({ request, action, onClose, onSaved }: { request: SellerRet
     const body = {
       action,
       resolution_note: note.trim() || null,
-      ...(refunding && {
-        approved_refund_amount: Number(amount),
-        refund_method_type: method,
-        refund_destination_note: method === 'OriginalMethod' ? null : destination.trim(),
-      }),
+      ...(refunding && refundBody(refund)),
     }
     const unpaid = { 50124: "No completed payment is recorded for this order, so it can't be refunded yet." }
     if (await run(() => send(`/api/seller/returns/${request.return_request_id}/respond`, { method: 'POST', body }), success, unpaid)) {
@@ -52,37 +48,8 @@ function RespondForm({ request, action, onClose, onSaved }: { request: SellerRet
         </p>
         {refunding && (
           <>
-            {request.request_type === 'ReturnAndRefund' && (
-              <p className="text-slate-600">
-                Approving also puts {request.return_quantity} {request.return_quantity === 1 ? 'unit' : 'units'} back in stock, so check the item first.
-              </p>
-            )}
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Refund amount (₫)" hint={`Up to ${formatVnd(request.requested_refund_amount)}`}>
-                <input
-                  className="input"
-                  type="number"
-                  required
-                  min={1}
-                  max={request.requested_refund_amount}
-                  step="any"
-                  value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
-                />
-              </Field>
-              <Field label="Refund to" hint="For cash on delivery, use a bank transfer or e-wallet.">
-                <select className="input" value={method} onChange={(e) => setMethod(e.target.value)}>
-                  <option value="OriginalMethod">Original payment method</option>
-                  <option value="BankTransfer">Bank transfer</option>
-                  <option value="EWallet">E-wallet</option>
-                </select>
-              </Field>
-            </div>
-            {method !== 'OriginalMethod' && (
-              <Field label="Refund destination" hint="Bank or wallet name and the last 4 digits only.">
-                <input className="input" required maxLength={200} pattern=".*\S.*" value={destination} onChange={(e) => setDestination(e.target.value)} />
-              </Field>
-            )}
+            <RestockNote request={request} />
+            <RefundFields max={request.requested_refund_amount} value={refund} onChange={setRefund} />
           </>
         )}
         <Field label={action === 'EscalatedToAdmin' ? 'Why does support need to decide?' : 'Note to the buyer (optional)'}>
@@ -109,21 +76,7 @@ export function ReturnsPage() {
       {data?.length === 0 && <Empty title="No return requests" />}
       <div className="space-y-4">
         {data?.map((r) => (
-          <article key={r.return_request_id} className="card space-y-2 p-4">
-            <header className="flex flex-wrap items-center gap-3">
-              <h2 className="font-semibold">{r.snapshot_product_title}</h2>
-              <StatusBadge status={r.resolution_status} />
-              <span className="text-slate-600 sm:ml-auto">{formatDateTime(parseLocal(r.created_timestamp))}</span>
-            </header>
-            <p className="text-slate-600">
-              Order #{r.suborder_id}, {r.snapshot_sku_code} × {r.return_quantity}. {humanize(r.request_type)}, {humanize(r.reason_category).toLowerCase()}.
-            </p>
-            <p>{r.description}</p>
-            <p>
-              Requested {formatVnd(r.requested_refund_amount)}
-              {r.approved_refund_amount !== null && `, refunded ${formatVnd(r.approved_refund_amount)}`}
-            </p>
-            {r.resolution_note && <p className="text-slate-600">Note: {r.resolution_note}</p>}
+          <ReturnCard key={r.return_request_id} request={r}>
             {can('answerBuyers') && OPEN.includes(r.resolution_status) && (
               <div className="flex flex-wrap gap-2 pt-1">
                 <button type="button" className="btn btn-primary btn-sm" onClick={() => setDialog({ request: r, action: 'Approved' })}>
@@ -139,7 +92,7 @@ export function ReturnsPage() {
                 </button>
               </div>
             )}
-          </article>
+          </ReturnCard>
         ))}
       </div>
       {dialog && <RespondForm {...dialog} onClose={() => setDialog(null)} onSaved={reload} />}

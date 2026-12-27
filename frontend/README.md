@@ -23,7 +23,7 @@ Open http://localhost:5173. To use another API address, copy `.env.example` to `
 | Shared: persona switcher, schema badges, live SQL trace | all | Done |
 | Buyer storefront | `/` | Done |
 | Seller Center | `/seller` | Done |
-| Admin Console | `/admin` | Not built |
+| Admin Console | `/admin` | Done |
 
 ## Structure
 
@@ -38,5 +38,7 @@ Open http://localhost:5173. To use another API address, copy `.env.example` to `
 - The search API has no category-attribute filter and returns no total, so there is no RAM/fabric facet and the list uses "Show more".
 - The project has no image files. `ProductArt` draws an illustration for each `*_img_key`.
 - `src/portals/seller/staff.ts` lists which staff roles can use each action, only to hide buttons. SQL Server and the API enforce the rules, so update the list if they change.
+- `src/portals/admin/access.ts` lists which admin role opens each page, only for the menu locks. A locked page still calls the API and shows SQL Server's permission error (229).
+- The Admin API has no edit or delete for attributes, no edit for vouchers, and lists at most 100 products.
 - Saved product options can't be renamed or removed: `Catalog.usp_SaveProductWithVariants` never deletes option groups or values.
 - `src/lib/pricing.ts` previews the totals of `Ordering.usp_Checkout`. Update it if the procedure's voucher or shipping rules change.

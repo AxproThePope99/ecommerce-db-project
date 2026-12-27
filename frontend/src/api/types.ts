@@ -532,3 +532,128 @@ export interface ShopStaff {
   staff_role: string
   is_active: boolean
 }
+
+// ---- Admin Console --------------------------------------------------------
+
+export interface AdminCategory extends Category {
+  /** HIERARCHYID as text, e.g. "/1/2/". */
+  path: string
+  is_active: boolean
+}
+
+export interface AdminAttribute extends CategoryAttribute {
+  category_id: number
+  attribute_code: string
+  is_filterable: boolean
+}
+
+export interface AdminProduct {
+  product_id: number
+  shop_id: number
+  category_id: number
+  product_title: string
+  brand: string | null
+  min_display_price: number
+  total_sold_count: number
+  status: string
+  moderation_note: string | null
+}
+
+export interface KycRecord {
+  user_id: number
+  nationality: string
+  legal_full_name: string
+  id_type: string
+  national_id_number: string
+  id_front_img_key: string | null
+  id_back_img_key: string | null
+  permanent_address: string | null
+  kyc_status: string
+  verified_timestamp: string | null
+}
+
+export interface AdminShop {
+  shop_id: number
+  shop_name: string
+  shop_slug: string
+  status: string
+  moderation_note: string | null
+  joined_date: string
+}
+
+export interface AdminCampaign {
+  campaign_id: number
+  campaign_name: string
+  start_time: string
+  end_time: string
+  status: string
+}
+
+export interface AdminFlashItem {
+  flash_item_id: number
+  campaign_id: number
+  variant_id: number
+  flash_price: number
+  allocated_stock: number
+  sold_count: number
+  limit_per_user: number
+  approval_status: string
+}
+
+export interface AdminFlashSales {
+  campaigns: AdminCampaign[]
+  items: AdminFlashItem[]
+}
+
+export interface AdminShippingMethod extends ShippingMethod {
+  is_active: boolean
+}
+
+export interface AdminVoucher extends ShopVoucher {
+  /** Null for a platform voucher created by an admin. */
+  issue_shop_id: number | null
+}
+
+export interface AdminPayout extends ShopPayout {
+  shop_id: number
+  available_balance: number
+  payout_bank_name: string | null
+  payout_account_masked: string | null
+}
+
+export interface AdminPayments {
+  payments: (Payment & { full_order_id: number; external_transaction_ref: string | null; created_timestamp: string })[]
+  refunds: {
+    refund_id: number
+    suborder_id: number | null
+    refund_method_type: string
+    refund_destination_note: string | null
+    trigger_type: string
+    refund_amount: number
+    refund_status: string
+    created_timestamp: string
+  }[]
+}
+
+export interface AdminReturn extends SellerReturn {
+  shop_id: number
+}
+
+export interface AdminReview extends SellerReview {
+  shop_id: number
+}
+
+export interface AdminAnalytics {
+  topRatedProducts: { product_id: number; product_title: string; review_count: number; avg_rating: number }[]
+  shopSummary: {
+    shop_id: number
+    shop_name: string
+    status: string
+    review_count: number
+    avg_rating: number | null
+    available_balance: number
+  }[]
+  categoryRollups: { root_category: string; product_count: number; active_count: number }[]
+  temporalPriceHistory: (PriceHistoryRow & { sku_code: string })[]
+  partitionDistribution: { partition_number: number; suborder_count: number; min_ts: string; max_ts: string }[]
+}
